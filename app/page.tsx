@@ -27,9 +27,11 @@ export default function Home() {
   const [liked, setLiked] = useState<Set<string>>(new Set())
   const [user, setUser] = useState<any>(null)
   const [authEmail, setAuthEmail] = useState("")
-  const [authPass, setAuthPass] = useState("")
+  const [otpCode, setOtpCode] = useState("")
+  const [otpSent, setOtpSent] = useState(false)
+  const [loadingOtp, setLoadingOtp] = useState(false)
   const [toast, setToast] = useState("")
-  const [modal, setModal] = useState<"login" | "cara" | "kirim" | "partner" | "join" | null>(null)
+  const [popup, setPopup] = useState<"login" | "cara" | "kirim" | "partner" | "join" | null>(null)
   const [selected, setSelected] = useState<Idea | null>(null)
   const [fName, setFName] = useState(""); const [fWa, setFWa] = useState(""); const [fMsg, setFMsg] = useState("")
   const [nTitle, setNTitle] = useState(""); const [nCat, setNCat] = useState("Kuliner"); const [nDesc, setNDesc] = useState("")
@@ -41,7 +43,7 @@ export default function Home() {
     supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null))
     const { data: listener } = supabase.auth.onAuthStateChange((_e, session) => {
       setUser(session?.user ?? null)
-      if (session?.user) setModal(null)
+      if (session?.user) setPopup(null)
     })
     return () => listener.subscription.unsubscribe()
   }, [])
@@ -55,18 +57,32 @@ export default function Home() {
       options: { redirectTo: window.location.origin }
     })
   }
-  async function loginEmail() {
-    if (!authEmail || !authPass) return showToast("Isi email & password dulu!")
-    const { error } = await supabase.auth.signInWithPassword({ email: authEmail, password: authPass })
-    if (error) return showToast(error.message)
+
+  async function sendOtp() {
+    if (!authEmail || !authEmail.includes("@")) return showToast("Isi email yang bener ya!")
+    setLoadingOtp(true)
+    const { error } = await supabase.auth.signInWithOtp({
+      email: authEmail,
+      options: { shouldCreateUser: true }
+    })
+    setLoadingOtp(false)
+    if (error) return showToast("Error: " + error.message)
+    setOtpSent(true)
+    showToast("Kode dikirim ke email lu! Cek inbox / spam 📧")
+  }
+
+  async function verifyOtp() {
+    if (!otpCode || otpCode.length !== 6) return showToast("Isi 6 digit kode-nya!")
+    const { error } = await supabase.auth.verifyOtp({
+      email: authEmail,
+      token: otpCode,
+      type: 'email'
+    })
+    if (error) return showToast("Kode salah / kadaluarsa, coba kirim ulang!")
+    setOtpSent(false); setOtpCode("")
     showToast("Berhasil masuk! 🎉")
   }
-  async function daftarEmail() {
-    if (!authEmail || !authPass) return showToast("Isi email & password dulu!")
-    const { error } = await supabase.auth.signUp({ email: authEmail, password: authPass })
-    if (error) return showToast(error.message)
-    showToast("Cek email lu buat verifikasi! 📧")
-  }
+
   async function logout() {
     await supabase.auth.signOut()
     setUser(null)
@@ -93,7 +109,7 @@ export default function Home() {
     setIdeas(p => p.map(i => i.id === selected.id ? { ...i, joins_count: next } : i))
     await supabase.from("joins").insert({ idea_id: selected.id, user_name: fName, user_wa: fWa })
     await supabase.from("ideas").update({ joins_count: next }).eq("id", selected.id)
-    setModal(null); setFName(""); setFWa(""); setFMsg("")
+    setPopup(null); setFName(""); setFWa(""); setFMsg("")
     showToast(`Berhasil Join ${selected.title}! 🎉`)
   }
 
@@ -101,7 +117,7 @@ export default function Home() {
     if (!nTitle || !nDesc) return showToast("Isi judul & deskripsi dulu!")
     const { data } = await supabase.from("ideas").insert({ title: nTitle, category: nCat, description: nDesc, likes_count: 0, joins_count: 0 }).select().single()
     setIdeas(p => [...p, data || { id: Date.now().toString(), title: nTitle, category: nCat, description: nDesc, likes_count: 0, joins_count: 0 }])
-    setModal(null); setNTitle(""); setNDesc(""); showToast("Ide berhasil dikirim! 🚀")
+    setPopup(null); setNTitle(""); setNDesc(""); showToast("Ide berhasil dikirim! 🚀")
   }
 
   return (
@@ -120,7 +136,7 @@ export default function Home() {
           </div>
           <div className="flex items-center gap-2">
             <div className="hidden sm:flex items-center bg-gray-100 rounded-full px-3 py-1.5"><span>🔍</span><input value={search} onChange={e => setSearch(e.target.value)} onFocus={() => scrollTo("ide")} placeholder="Cari ide..." className="bg-transparent outline-none text-sm px-2 w-32" /></div>
-            {user ? <div className="flex items-center gap-2"><span className="text-sm font-bold">Halo, {user.email?.split('@')[0]} 👋</span><button onClick={logout} className="text-xs underline">Logout</button></div> : <button onClick={() => setModal("login")} className="bg-[#0a2a4d] text-white px-4 py-2 rounded-full text-sm font-semibold">Masuk 👤</button>}
+            {user ? <div className="flex items-center gap-2"><span className="text-sm font-bold">Halo, {user.email?.split('@')[0]} 👋</span><button onClick={logout} className="text-xs underline">Logout</button></div> : <button onClick={() => setPopup("login")} className="bg-[#0a2a4d] text-white px-4 py-2 rounded-full text-sm font-semibold">Masuk 👤</button>}
           </div>
         </div>
       </nav>
@@ -131,7 +147,7 @@ export default function Home() {
             <span className="inline-flex items-center gap-2 border border-white/20 bg-white/10 rounded-full px-3 py-1.5 text-[11px] tracking-wider">🟢 PLATFORM KEMITRAAN USAHA</span>
             <h1 className="text-[42px] leading-[1.05] md:text-[56px] font-extrabold mt-5">Punya Ide<br />atau ingin melebarkan usaha?<br /><span className="text-lime-300">Jangan Jalan Sendiri.</span></h1>
             <p className="text-slate-300 mt-4 leading-relaxed max-w-md">Temukan partner yang tepat, berbagi modal, skill, dan semangat — untuk membangun usaha yang lebih kuat bersama.</p>
-            <div className="flex gap-3 mt-7 flex-wrap"><button onClick={() => scrollTo("ide")} className="bg-lime-300 text-black px-6 py-3 rounded-full font-bold text-sm">Cari Ide Sekarang →</button><button onClick={() => setModal("cara")} className="border border-white/30 px-6 py-3 rounded-full text-sm font-semibold">▶ Cara Kerja</button></div>
+            <div className="flex gap-3 mt-7 flex-wrap"><button onClick={() => scrollTo("ide")} className="bg-lime-300 text-black px-6 py-3 rounded-full font-bold text-sm">Cari Ide Sekarang →</button><button onClick={() => setPopup("cara")} className="border border-white/30 px-6 py-3 rounded-full text-sm font-semibold">▶ Cara Kerja</button></div>
             <div className="flex gap-8 mt-9"><div><p className="font-extrabold text-lg">1.200+</p><p className="text-xs text-slate-400">Partner Terdaftar</p></div><div><p className="font-extrabold text-lg">350+</p><p className="text-xs text-slate-400">Ide Usaha</p></div><div><p className="font-extrabold text-lg">Komunitas Aktif</p><p className="text-xs text-slate-400">& Supportif</p></div></div>
           </div>
           <div className="bg-white text-slate-900 rounded-3xl p-5 shadow-2xl">
@@ -162,16 +178,16 @@ export default function Home() {
                 <h3 className="font-bold text-[17px] leading-snug">{idea.title}</h3>
                 <p className="text-[13px] text-slate-500 mt-2 leading-relaxed min-h-[72px]">{idea.description}</p>
                 <div className="flex items-center gap-1 text-xs text-slate-400"><span>👥</span> {idea.joins_count} sudah join • 5 supporter</div>
-                <div className="flex gap-2 mt-4"><button onClick={() => toggleLike(idea)} className={`flex-1 border py-2.5 rounded-full text-sm font-semibold ${liked.has(idea.id) ? "bg-red-50 border-red-200 text-red-600" : ""}`}>{liked.has(idea.id) ? "♥" : "♡"} {idea.likes_count}</button><button onClick={() => { setSelected(idea); setModal("join") }} className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-full text-sm font-bold">Join → ({idea.joins_count})</button></div>
+                <div className="flex gap-2 mt-4"><button onClick={() => toggleLike(idea)} className={`flex-1 border py-2.5 rounded-full text-sm font-semibold ${liked.has(idea.id) ? "bg-red-50 border-red-200 text-red-600" : ""}`}>{liked.has(idea.id) ? "♥" : "♡"} {idea.likes_count}</button><button onClick={() => { setSelected(idea); setPopup("join") }} className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-full text-sm font-bold">Join → ({idea.joins_count})</button></div>
               </div>
             </div>
           ))}
         </div>
-        {filtered.length === 0 && <div className="text-center py-12 bg-white rounded-3xl mt-6"><p className="text-4xl">🔍</p><p className="font-bold mt-2">Gak ketemu, Met!</p><p className="text-sm text-slate-500">Coba kata lain, atau kirim ide lu sendiri.</p><button onClick={() => setModal("kirim")} className="mt-4 bg-lime-300 px-5 py-2 rounded-full font-bold text-sm">+ Kirim Ide Usaha</button></div>}
+        {filtered.length === 0 && <div className="text-center py-12 bg-white rounded-3xl mt-6"><p className="text-4xl">🔍</p><p className="font-bold mt-2">Gak ketemu, Met!</p><p className="text-sm text-slate-500">Coba kata lain, atau kirim ide lu sendiri.</p><button onClick={() => setPopup("kirim")} className="mt-4 bg-lime-300 px-5 py-2 rounded-full font-bold text-sm">+ Kirim Ide Usaha</button></div>}
 
         <div id="partner" className="flex justify-center gap-3 mt-10 flex-wrap">
-          <button onClick={() => setModal("kirim")} className="bg-lime-300 px-6 py-3 rounded-full font-bold text-sm shadow">+ Kirim Ide Usaha</button>
-          <button onClick={() => setModal("partner")} className="bg-[#0a2a4d] text-white px-6 py-3 rounded-full font-bold text-sm">👥 Gabung Jadi Partner</button>
+          <button onClick={() => setPopup("kirim")} className="bg-lime-300 px-6 py-3 rounded-full font-bold text-sm shadow">+ Kirim Ide Usaha</button>
+          <button onClick={() => setPopup("partner")} className="bg-[#0a2a4d] text-white px-6 py-3 rounded-full font-bold text-sm">👥 Gabung Jadi Partner</button>
         </div>
       </section>
 
@@ -192,22 +208,53 @@ export default function Home() {
         <div className="flex gap-5"><button onClick={() => showToast("Privasi: Data kamu aman, cuma dipake buat nyambungin partner.")}>Privasi</button><button onClick={() => showToast("Ketentuan: Jangan nipu, jangan spam, saling jaga.")}>Ketentuan</button><button onClick={() => showToast("Bantuan: Chat admin, nanti dibantu!")}>Bantuan</button></div>
       </footer>
 
-      {modal && <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={() => setModal(null)}><div className="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl" onClick={e => e.stopPropagation()}>
-        {modal === "login" && <>
-          <h3 className="font-extrabold text-xl">Selamat Datang 👋</h3>
-          <p className="text-sm text-slate-500 mt-1">Masuk pake Google atau Email, cepet kok.</p>
-          <button onClick={loginGoogle} className="w-full border py-3.5 rounded-full mt-4 font-bold flex items-center justify-center gap-2">🅖 Continue with Google</button>
-          <div className="text-center text-xs text-slate-400 my-3">— atau pake email —</div>
-          <input value={authEmail} onChange={e => setAuthEmail(e.target.value)} placeholder="Email kamu" className="w-full border p-3.5 rounded-2xl outline-none" />
-          <input value={authPass} onChange={e => setAuthPass(e.target.value)} type="password" placeholder="Password" className="w-full border p-3.5 rounded-2xl mt-2 outline-none" />
-          <button onClick={loginEmail} className="w-full bg-[#0a2a4d] text-white py-3.5 rounded-full mt-3 font-bold">Masuk pake Email</button>
-          <button onClick={daftarEmail} className="w-full bg-lime-300 py-3 rounded-full mt-2 font-bold text-sm">Belum punya akun? Daftar</button>
+      {popup && <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={() => setPopup(null)}><div className="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl" onClick={e => e.stopPropagation()}>
+        {popup === "login" && <>
+          <div className="text-center">
+            <h3 className="font-extrabold text-2xl">Sign in</h3>
+            <p className="text-sm text-slate-500 mt-1">Enter your email and we<br/>will send you a 6 digit code.</p>
+          </div>
+
+          {!otpSent ? <>
+            <input
+              value={authEmail}
+              onChange={e => setAuthEmail(e.target.value)}
+              placeholder="Email"
+              type="email"
+              className="w-full border border-slate-300 p-3.5 rounded-full mt-6 outline-none focus:border-orange-300 px-5"
+            />
+            <button onClick={sendOtp} disabled={loadingOtp} className="w-full bg-[#ffcab0] hover:bg-[#ffb894] text-white py-3.5 rounded-full mt-3 font-bold">
+              {loadingOtp ? "Mengirim..." : "Send code"}
+            </button>
+          </> : <>
+            <p className="text-sm text-center mt-6 text-slate-500">Kode dikirim ke <b className="text-slate-800">{authEmail}</b></p>
+            <input
+              value={otpCode}
+              onChange={e => setOtpCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
+              placeholder="• • • • • •"
+              inputMode="numeric"
+              className="w-full border border-slate-300 p-4 rounded-full mt-3 outline-none text-center text-xl tracking-[0.5em] font-bold"
+            />
+            <button onClick={verifyOtp} className="w-full bg-[#ffcab0] hover:bg-[#ffb894] text-white py-3.5 rounded-full mt-3 font-bold">Verify & Masuk</button>
+            <button onClick={() => { setOtpSent(false); setOtpCode("") }} className="w-full text-sm text-slate-400 mt-2">Ganti email</button>
+          </>}
+
+          <div className="flex items-center gap-3 my-4">
+            <div className="flex-1 h-px bg-slate-200"></div>
+            <span className="text-xs text-slate-400">or</span>
+            <div className="flex-1 h-px bg-slate-200"></div>
+          </div>
+
+          <button onClick={loginGoogle} className="w-full border border-slate-200 py-3.5 rounded-full font-bold flex items-center justify-center gap-2 hover:bg-gray-50">
+            <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.4 0 10.3-2.1 13.9-5.5l-6.4-5.4C29.2 34.8 26.7 36 24 36c-5.2 0-9.5-3.3-11.3-8l-6.5 5C9.7 39.7 16.3 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4 5.6l6.4 5.4C39.7 35.9 44 30.5 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>
+            Continue with Google
+          </button>
         </>}
-        {modal === "cara" && <><h3 className="font-extrabold text-xl">▶ Cara Kerja</h3><div className="space-y-3 mt-4 text-sm"><p><b>1.</b> Cari ide yang lu suka di bawah</p><p><b>2.</b> Klik Like kalo suka, Join kalo serius</p><p><b>3.</b> Isi nama + WA, nanti dihubungi pemilik ide</p><p><b>4.</b> Ngobrol, bagi modal / tugas, jalanin bareng!</p></div><button onClick={() => { setModal(null); scrollTo("ide") }} className="w-full bg-lime-300 py-3.5 rounded-full mt-5 font-bold">Cari Ide Sekarang →</button></>}
-        {modal === "kirim" && <><h3 className="font-extrabold text-xl">+ Kirim Ide Usaha</h3><input value={nTitle} onChange={e => setNTitle(e.target.value)} placeholder="Judul ide, misal: Kopi Susu Gula Aren" className="w-full border p-3.5 rounded-2xl mt-4 outline-none" /><select value={nCat} onChange={e => setNCat(e.target.value)} className="w-full border p-3.5 rounded-2xl mt-2"><option>Kuliner</option><option>Minuman</option><option>Fashion</option><option>Digital</option><option>Lainnya</option></select><textarea value={nDesc} onChange={e => setNDesc(e.target.value)} placeholder="Ceritain ide lu, butuh partner apa?" className="w-full border p-3.5 rounded-2xl mt-2 outline-none" rows={3} /><button onClick={submitIde} className="w-full bg-lime-300 py-3.5 rounded-full mt-3 font-bold">Kirim Ide 🚀</button></>}
-        {modal === "partner" && <><h3 className="font-extrabold text-xl">👥 Gabung Jadi Partner</h3><p className="text-sm text-slate-500 mt-1">Daftarin diri lu, biar pemilik ide bisa ngajak lu join.</p><input value={pName} onChange={e => setPName(e.target.value)} placeholder="Nama kamu" className="w-full border p-3.5 rounded-2xl mt-4" /><input value={pSkill} onChange={e => setPSkill(e.target.value)} placeholder="Skill kamu? Misal: Desain / Masak / Marketing" className="w-full border p-3.5 rounded-2xl mt-2" /><button onClick={() => { if (!pName) return showToast("Isi nama dulu!"); setModal(null); showToast(`Mantap, ${pName}! Kamu terdaftar sebagai Partner (${pSkill || "Serabutan"}) 🎉`) }} className="w-full bg-[#0a2a4d] text-white py-3.5 rounded-full mt-3 font-bold">Daftar Jadi Partner</button></>}
-        {modal === "join" && selected && <><h3 className="font-extrabold text-xl">Join: {selected.title}</h3><p className="text-sm text-slate-500 mt-1">Isi data lu, nanti pemilik ide hubungin lu via WA.</p><input value={fName} onChange={e => setFName(e.target.value)} placeholder="Nama kamu" className="w-full border p-3.5 rounded-2xl mt-4" /><input value={fWa} onChange={e => setFWa(e.target.value)} placeholder="Nomor WA, misal: 0812xxxx" className="w-full border p-3.5 rounded-2xl mt-2" /><textarea value={fMsg} onChange={e => setFMsg(e.target.value)} placeholder="Pesan buat pemilik ide (opsional)..." className="w-full border p-3.5 rounded-2xl mt-2" rows={2} /><button onClick={submitJoin} className="w-full bg-blue-600 text-white py-3.5 rounded-full mt-3 font-bold">Konfirmasi Join →</button></>}
-        <button onClick={() => setModal(null)} className="w-full mt-2 text-sm text-slate-400 py-2">Batal</button>
+        {popup === "cara" && <><h3 className="font-extrabold text-xl">▶ Cara Kerja</h3><div className="space-y-3 mt-4 text-sm"><p><b>1.</b> Cari ide yang lu suka di bawah</p><p><b>2.</b> Klik Like kalo suka, Join kalo serius</p><p><b>3.</b> Isi nama + WA, nanti dihubungi pemilik ide</p><p><b>4.</b> Ngobrol, bagi modal / tugas, jalanin bareng!</p></div><button onClick={() => { setPopup(null); scrollTo("ide") }} className="w-full bg-lime-300 py-3.5 rounded-full mt-5 font-bold">Cari Ide Sekarang →</button></>}
+        {popup === "kirim" && <><h3 className="font-extrabold text-xl">+ Kirim Ide Usaha</h3><input value={nTitle} onChange={e => setNTitle(e.target.value)} placeholder="Judul ide, misal: Kopi Susu Gula Aren" className="w-full border p-3.5 rounded-2xl mt-4 outline-none" /><select value={nCat} onChange={e => setNCat(e.target.value)} className="w-full border p-3.5 rounded-2xl mt-2"><option>Kuliner</option><option>Minuman</option><option>Fashion</option><option>Digital</option><option>Lainnya</option></select><textarea value={nDesc} onChange={e => setNDesc(e.target.value)} placeholder="Ceritain ide lu, butuh partner apa?" className="w-full border p-3.5 rounded-2xl mt-2 outline-none" rows={3} /><button onClick={submitIde} className="w-full bg-lime-300 py-3.5 rounded-full mt-3 font-bold">Kirim Ide 🚀</button></>}
+        {popup === "partner" && <><h3 className="font-extrabold text-xl">👥 Gabung Jadi Partner</h3><p className="text-sm text-slate-500 mt-1">Daftarin diri lu, biar pemilik ide bisa ngajak lu join.</p><input value={pName} onChange={e => setPName(e.target.value)} placeholder="Nama kamu" className="w-full border p-3.5 rounded-2xl mt-4" /><input value={pSkill} onChange={e => setPSkill(e.target.value)} placeholder="Skill kamu? Misal: Desain / Masak / Marketing" className="w-full border p-3.5 rounded-2xl mt-2" /><button onClick={() => { if (!pName) return showToast("Isi nama dulu!"); setPopup(null); showToast(`Mantap, ${pName}! Kamu terdaftar sebagai Partner (${pSkill || "Serabutan"}) 🎉`) }} className="w-full bg-[#0a2a4d] text-white py-3.5 rounded-full mt-3 font-bold">Daftar Jadi Partner</button></>}
+        {popup === "join" && selected && <><h3 className="font-extrabold text-xl">Join: {selected.title}</h3><p className="text-sm text-slate-500 mt-1">Isi data lu, nanti pemilik ide hubungin lu via WA.</p><input value={fName} onChange={e => setFName(e.target.value)} placeholder="Nama kamu" className="w-full border p-3.5 rounded-2xl mt-4" /><input value={fWa} onChange={e => setFWa(e.target.value)} placeholder="Nomor WA, misal: 0812xxxx" className="w-full border p-3.5 rounded-2xl mt-2" /><textarea value={fMsg} onChange={e => setFMsg(e.target.value)} placeholder="Pesan buat pemilik ide (opsional)..." className="w-full border p-3.5 rounded-2xl mt-2" rows={2} /><button onClick={submitJoin} className="w-full bg-blue-600 text-white py-3.5 rounded-full mt-3 font-bold">Konfirmasi Join →</button></>}
+        <button onClick={() => setPopup(null)} className="w-full mt-2 text-sm text-slate-400 py-2">Batal</button>
       </div></div>}
     </div>
   )

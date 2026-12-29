@@ -62,10 +62,7 @@ export default function Home() {
     setLoadingLink(true)
     const { error } = await supabase.auth.signInWithOtp({
       email: authEmail,
-      options: {
-        shouldCreateUser: true,
-        emailRedirectTo: window.location.origin
-      }
+      options: { shouldCreateUser: true, emailRedirectTo: window.location.origin }
     })
     setLoadingLink(false)
     if (error) return showToast("Error: " + error.message)
@@ -201,49 +198,43 @@ export default function Home() {
       {popup && <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={() => setPopup(null)}><div className="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl" onClick={e => e.stopPropagation()}>
         {popup === "login" && <>
           <div className="text-center">
-            <h3 className="font-extrabold text-2xl">Sign in</h3>
-            <p className="text-sm text-slate-500 mt-1">Enter your email and we<br/>will send you a login link.</p>
+            <div className="text-3xl">🌱</div>
+            <h3 className="font-extrabold text-[22px] mt-2">Selamat Datang di Usaha Bareng</h3>
+            <p className="text-sm text-slate-500 mt-1">Masuk buat Like & Join ide usaha.</p>
           </div>
 
           {!linkSent ? <>
-            <input
-              value={authEmail}
-              onChange={e => setAuthEmail(e.target.value)}
-              placeholder="Email"
-              type="email"
-              className="w-full border border-slate-300 p-3.5 rounded-full mt-6 outline-none focus:border-orange-300 px-5"
-            />
-            <button onClick={sendMagicLink} disabled={loadingLink} className="w-full bg-[#ffcab0] hover:bg-[#ffb894] text-white py-3.5 rounded-full mt-3 font-bold">
-              {loadingLink ? "Mengirim..." : "Send login link"}
+            <button onClick={loginGoogle} className="w-full border border-slate-200 py-3 rounded-full mt-5 font-bold flex items-center justify-center gap-2 hover:bg-gray-50 text-sm">
+              <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.4 0 10.3-2.1 13.9-5.5l-6.4-5.4C29.2 34.8 26.7 36 24 36c-5.2 0-9.5-3.3-11.3-8l-6.5 5C9.7 39.7 16.3 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4 5.6l6.4 5.4C39.7 35.9 44 30.5 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>
+              Lanjut dengan Google
             </button>
+
+            <div className="flex items-center gap-3 my-4">
+              <div className="flex-1 h-px bg-slate-200"></div>
+              <span className="text-xs text-slate-400">atau pake email</span>
+              <div className="flex-1 h-px bg-slate-200"></div>
+            </div>
+
+            <input value={authEmail} onChange={e => setAuthEmail(e.target.value)} placeholder="Email kamu" type="email" className="w-full border border-slate-200 bg-gray-50 p-3.5 rounded-2xl outline-none px-4 text-sm focus:bg-white focus:border-slate-300" />
+            <button onClick={sendMagicLink} disabled={loadingLink} className="w-full bg-slate-900 text-white py-3.5 rounded-full mt-3 font-bold text-sm">
+              {loadingLink ? "Mengirim..." : "Kirim Link Login →"}
+            </button>
+            <p className="text-[11px] text-slate-400 text-center mt-3">Tanpa password. Link dikirim ke email kamu.</p>
           </> : <>
-            <div className="bg-green-50 border border-green-200 rounded-2xl p-4 mt-6 text-center">
+            <div className="text-center mt-6">
               <p className="text-4xl">📧</p>
               <p className="font-bold mt-2">Cek Email Kamu!</p>
-              <p className="text-sm text-slate-500 mt-1">Link login udah dikirim ke<br/><b className="text-slate-800">{authEmail}</b></p>
-              <p className="text-sm text-slate-500 mt-2">Klik tombol <b>Sign in</b> di email itu, langsung masuk!</p>
-              <p className="text-xs text-slate-400 mt-2">Gak ada? Cek folder Spam / Promosi ya.</p>
+              <p className="text-sm text-slate-500 mt-1">Link login dikirim ke <b className="text-slate-800">{authEmail}</b><br/>Klik tombol <b>Sign in</b> di email itu.</p>
+              <p className="text-xs text-slate-400 mt-2">Gak ada? Cek Spam / Promosi.</p>
             </div>
-            <button onClick={() => { setLinkSent(false) }} className="w-full text-sm text-slate-400 mt-3">Kirim ke email lain</button>
-            <button onClick={sendMagicLink} className="w-full text-sm font-bold text-orange-500 mt-1">Kirim ulang link</button>
+            <button onClick={() => setLinkSent(false)} className="w-full border py-3 rounded-full mt-4 font-bold text-sm">Ganti Email</button>
           </>}
-
-          <div className="flex items-center gap-3 my-4">
-            <div className="flex-1 h-px bg-slate-200"></div>
-            <span className="text-xs text-slate-400">or</span>
-            <div className="flex-1 h-px bg-slate-200"></div>
-          </div>
-
-          <button onClick={loginGoogle} className="w-full border border-slate-200 py-3.5 rounded-full font-bold flex items-center justify-center gap-2 hover:bg-gray-50">
-            <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.4 0 10.3-2.1 13.9-5.5l-6.4-5.4C29.2 34.8 26.7 36 24 36c-5.2 0-9.5-3.3-11.3-8l-6.5 5C9.7 39.7 16.3 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4 5.6l6.4 5.4C39.7 35.9 44 30.5 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>
-            Continue with Google
-          </button>
         </>}
         {popup === "cara" && <><h3 className="font-extrabold text-xl">▶ Cara Kerja</h3><div className="space-y-3 mt-4 text-sm"><p><b>1.</b> Cari ide yang lu suka di bawah</p><p><b>2.</b> Klik Like kalo suka, Join kalo serius</p><p><b>3.</b> Isi nama + WA, nanti dihubungi pemilik ide</p><p><b>4.</b> Ngobrol, bagi modal / tugas, jalanin bareng!</p></div><button onClick={() => { setPopup(null); scrollTo("ide") }} className="w-full bg-lime-300 py-3.5 rounded-full mt-5 font-bold">Cari Ide Sekarang →</button></>}
         {popup === "kirim" && <><h3 className="font-extrabold text-xl">+ Kirim Ide Usaha</h3><input value={nTitle} onChange={e => setNTitle(e.target.value)} placeholder="Judul ide, misal: Kopi Susu Gula Aren" className="w-full border p-3.5 rounded-2xl mt-4 outline-none" /><select value={nCat} onChange={e => setNCat(e.target.value)} className="w-full border p-3.5 rounded-2xl mt-2"><option>Kuliner</option><option>Minuman</option><option>Fashion</option><option>Digital</option><option>Lainnya</option></select><textarea value={nDesc} onChange={e => setNDesc(e.target.value)} placeholder="Ceritain ide lu, butuh partner apa?" className="w-full border p-3.5 rounded-2xl mt-2 outline-none" rows={3} /><button onClick={submitIde} className="w-full bg-lime-300 py-3.5 rounded-full mt-3 font-bold">Kirim Ide 🚀</button></>}
         {popup === "partner" && <><h3 className="font-extrabold text-xl">👥 Gabung Jadi Partner</h3><p className="text-sm text-slate-500 mt-1">Daftarin diri lu, biar pemilik ide bisa ngajak lu join.</p><input value={pName} onChange={e => setPName(e.target.value)} placeholder="Nama kamu" className="w-full border p-3.5 rounded-2xl mt-4" /><input value={pSkill} onChange={e => setPSkill(e.target.value)} placeholder="Skill kamu? Misal: Desain / Masak / Marketing" className="w-full border p-3.5 rounded-2xl mt-2" /><button onClick={() => { if (!pName) return showToast("Isi nama dulu!"); setPopup(null); showToast(`Mantap, ${pName}! Kamu terdaftar sebagai Partner (${pSkill || "Serabutan"}) 🎉`) }} className="w-full bg-[#0a2a4d] text-white py-3.5 rounded-full mt-3 font-bold">Daftar Jadi Partner</button></>}
         {popup === "join" && selected && <><h3 className="font-extrabold text-xl">Join: {selected.title}</h3><p className="text-sm text-slate-500 mt-1">Isi data lu, nanti pemilik ide hubungin lu via WA.</p><input value={fName} onChange={e => setFName(e.target.value)} placeholder="Nama kamu" className="w-full border p-3.5 rounded-2xl mt-4" /><input value={fWa} onChange={e => setFWa(e.target.value)} placeholder="Nomor WA, misal: 0812xxxx" className="w-full border p-3.5 rounded-2xl mt-2" /><textarea value={fMsg} onChange={e => setFMsg(e.target.value)} placeholder="Pesan buat pemilik ide (opsional)..." className="w-full border p-3.5 rounded-2xl mt-2" rows={2} /><button onClick={submitJoin} className="w-full bg-blue-600 text-white py-3.5 rounded-full mt-3 font-bold">Konfirmasi Join →</button></>}
-        <button onClick={() => setPopup(null)} className="w-full mt-2 text-sm text-slate-400 py-2">Batal</button>
+        <button onClick={() => { setPopup(null); setLinkSent(false) }} className="w-full mt-2 text-sm text-slate-400 py-2">Tutup ✕</button>
       </div></div>}
     </div>
   )

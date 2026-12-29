@@ -27,9 +27,8 @@ export default function Home() {
   const [liked, setLiked] = useState<Set<string>>(new Set())
   const [user, setUser] = useState<any>(null)
   const [authEmail, setAuthEmail] = useState("")
-  const [otpCode, setOtpCode] = useState("")
-  const [otpSent, setOtpSent] = useState(false)
-  const [loadingOtp, setLoadingOtp] = useState(false)
+  const [linkSent, setLinkSent] = useState(false)
+  const [loadingLink, setLoadingLink] = useState(false)
   const [toast, setToast] = useState("")
   const [popup, setPopup] = useState<"login" | "cara" | "kirim" | "partner" | "join" | null>(null)
   const [selected, setSelected] = useState<Idea | null>(null)
@@ -58,29 +57,20 @@ export default function Home() {
     })
   }
 
-  async function sendOtp() {
+  async function sendMagicLink() {
     if (!authEmail || !authEmail.includes("@")) return showToast("Isi email yang bener ya!")
-    setLoadingOtp(true)
+    setLoadingLink(true)
     const { error } = await supabase.auth.signInWithOtp({
       email: authEmail,
-      options: { shouldCreateUser: true }
+      options: {
+        shouldCreateUser: true,
+        emailRedirectTo: window.location.origin
+      }
     })
-    setLoadingOtp(false)
+    setLoadingLink(false)
     if (error) return showToast("Error: " + error.message)
-    setOtpSent(true)
-    showToast("Kode dikirim ke email lu! Cek inbox / spam 📧")
-  }
-
-  async function verifyOtp() {
-    if (!otpCode || otpCode.length !== 6) return showToast("Isi 6 digit kode-nya!")
-    const { error } = await supabase.auth.verifyOtp({
-      email: authEmail,
-      token: otpCode,
-      type: 'email'
-    })
-    if (error) return showToast("Kode salah / kadaluarsa, coba kirim ulang!")
-    setOtpSent(false); setOtpCode("")
-    showToast("Berhasil masuk! 🎉")
+    setLinkSent(true)
+    showToast("Link login dikirim ke email lu! 📧")
   }
 
   async function logout() {
@@ -212,10 +202,10 @@ export default function Home() {
         {popup === "login" && <>
           <div className="text-center">
             <h3 className="font-extrabold text-2xl">Sign in</h3>
-            <p className="text-sm text-slate-500 mt-1">Enter your email and we<br/>will send you a 6 digit code.</p>
+            <p className="text-sm text-slate-500 mt-1">Enter your email and we<br/>will send you a login link.</p>
           </div>
 
-          {!otpSent ? <>
+          {!linkSent ? <>
             <input
               value={authEmail}
               onChange={e => setAuthEmail(e.target.value)}
@@ -223,20 +213,19 @@ export default function Home() {
               type="email"
               className="w-full border border-slate-300 p-3.5 rounded-full mt-6 outline-none focus:border-orange-300 px-5"
             />
-            <button onClick={sendOtp} disabled={loadingOtp} className="w-full bg-[#ffcab0] hover:bg-[#ffb894] text-white py-3.5 rounded-full mt-3 font-bold">
-              {loadingOtp ? "Mengirim..." : "Send code"}
+            <button onClick={sendMagicLink} disabled={loadingLink} className="w-full bg-[#ffcab0] hover:bg-[#ffb894] text-white py-3.5 rounded-full mt-3 font-bold">
+              {loadingLink ? "Mengirim..." : "Send login link"}
             </button>
           </> : <>
-            <p className="text-sm text-center mt-6 text-slate-500">Kode dikirim ke <b className="text-slate-800">{authEmail}</b></p>
-            <input
-              value={otpCode}
-              onChange={e => setOtpCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
-              placeholder="• • • • • •"
-              inputMode="numeric"
-              className="w-full border border-slate-300 p-4 rounded-full mt-3 outline-none text-center text-xl tracking-[0.5em] font-bold"
-            />
-            <button onClick={verifyOtp} className="w-full bg-[#ffcab0] hover:bg-[#ffb894] text-white py-3.5 rounded-full mt-3 font-bold">Verify & Masuk</button>
-            <button onClick={() => { setOtpSent(false); setOtpCode("") }} className="w-full text-sm text-slate-400 mt-2">Ganti email</button>
+            <div className="bg-green-50 border border-green-200 rounded-2xl p-4 mt-6 text-center">
+              <p className="text-4xl">📧</p>
+              <p className="font-bold mt-2">Cek Email Kamu!</p>
+              <p className="text-sm text-slate-500 mt-1">Link login udah dikirim ke<br/><b className="text-slate-800">{authEmail}</b></p>
+              <p className="text-sm text-slate-500 mt-2">Klik tombol <b>Sign in</b> di email itu, langsung masuk!</p>
+              <p className="text-xs text-slate-400 mt-2">Gak ada? Cek folder Spam / Promosi ya.</p>
+            </div>
+            <button onClick={() => { setLinkSent(false) }} className="w-full text-sm text-slate-400 mt-3">Kirim ke email lain</button>
+            <button onClick={sendMagicLink} className="w-full text-sm font-bold text-orange-500 mt-1">Kirim ulang link</button>
           </>}
 
           <div className="flex items-center gap-3 my-4">

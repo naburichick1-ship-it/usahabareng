@@ -36,10 +36,10 @@ export default function Home() {
     <div className="min-h-screen bg-[#f8f9f5]">
       <Navbar search={search} setSearch={setSearch} user={user} onLogin={() => setShowLogin(true)} onLogout={async () => { await supabase.auth.signOut(); setUser(null) }} scrollTo={scrollTo} />
       <Hero onStart={() => user ? setShowAdd(true) : setShowLogin(true)} onExplore={() => scrollTo("ide")} />
-      <div id="ide" className="max-w-7xl mx-auto px-4 md:px-6 py-12">
+      <div id="ide" className="max-w-[1440px] mx-auto px-4 md:px-8 lg:px-10 py-12">
         <h2 className="text-2xl font-bold">Ide Usaha Terbaru</h2>
         <div className="flex gap-2 mt-4 flex-wrap">{CATS.map(c => (<button key={c} onClick={() => setCat(c)} className={`px-4 py-1.5 rounded-full text-sm font-bold ${cat === c ? "bg-green-700 text-white" : "bg-white border"}`}>{c}</button>))}</div>
-        <div className="grid md:grid-cols-3 gap-5 mt-6">{filtered.map(idea => (<IdeaCard key={idea.id} idea={idea} liked={!!liked[idea.id]} onToggleLike={(e) => toggleLike(e, idea.id)} onOpen={() => setSelected(idea)} onJoin={(e) => doJoin(e, idea.id)} />))}</div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-6">{filtered.map(idea => (<IdeaCard key={idea.id} idea={idea} liked={!!liked[idea.id]} onToggleLike={(e) => toggleLike(e, idea.id)} onOpen={() => setSelected(idea)} onJoin={(e) => doJoin(e, idea.id)} />))}</div>
       </div>
       <footer id="kontak" className="bg-[#0a2a4d] text-white text-center py-8 text-sm">Usaha Bareng © 2026 • Dibuat bareng-bareng di Bekasi</footer>
       {selected && <IdeaDetail idea={selected} comments={comments} setComments={setComments} user={user} onClose={() => setSelected(null)} onJoin={() => doJoin(null, selected.id)} showToast={showToast} />}

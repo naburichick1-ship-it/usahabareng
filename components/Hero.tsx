@@ -1,75 +1,108 @@
-"use client";
+"use client"
+import { motion } from "framer-motion"
+import { Lightbulb, Users, Briefcase, ArrowDown, Sparkles, TrendingUp } from "lucide-react"
 
-export default function Hero({ onStart, onExplore }: { onStart: () => void, onExplore: () => void }) {
+export default function Hero({ onStart, onExplore, onPartner, onFreelance, totalIdeas, totalPartner, totalJalan }: {
+  onStart: () => void
+  onExplore: () => void
+  onPartner: () => void
+  onFreelance: () => void
+  totalIdeas: number
+  totalPartner: number
+  totalJalan: number
+}) {
   return (
-    <div id="beranda" className="max-w-[1440px] mx-auto px-4 md:px-8 lg:px-10 pt-10 md:pt-12 grid lg:grid-cols-[1.05fr_1.35fr] gap-8 lg:gap-12 items-center">
-      {/* KIRI */}
-      <div>
-        <span className="bg-blue-50 text-blue-700 text-xs font-bold px-3.5 py-1.5 rounded-full">
-          ✨ Platform Kolaborasi Wirausaha Indonesia
-        </span>
-        <h1 className="text-[42px] md:text-[52px] font-black leading-[1.05] mt-5 tracking-tight text-slate-900">
-          Cari Ide Usaha,<br />
-          Temukan Partner,<br />
-          dan <span className="text-blue-600">Bangun Bisnis</span><br />
-          <span className="text-green-600 underline decoration-green-300 decoration-[6px] underline-offset-8">Bareng</span>
-        </h1>
-        <p className="text-slate-500 mt-5 text-[15px] leading-relaxed max-w-md">
-          Tempat terbaik untuk mewujudkan ide, bertemu partner yang tepat, dan mengembangkan usaha bersama komunitas wirausaha Indonesia.
-        </p>
-        <div className="flex gap-3 mt-6">
-          <button onClick={onStart} className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-full font-bold text-sm shadow-lg shadow-blue-200 flex items-center gap-2">
-            📍 Cari Ide Usaha →
-          </button>
-          <button onClick={onExplore} className="border border-gray-200 bg-white px-5 py-3 rounded-full font-bold text-sm flex items-center gap-2">
-            Kembangkan Usaha ↗
-          </button>
-        </div>
+    <div className="bg-[#0a2a4d] text-white overflow-hidden relative">
+      <div className="absolute -top-20 -right-20 w-[400px] h-[400px] bg-green-500/20 rounded-full blur-[100px]" />
+      <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-blue-500/20 rounded-full blur-[100px]" />
 
-        {/* BUKTI SOSIAL */}
-        <div className="flex items-center gap-2 mt-7">
-          <div className="flex -space-x-2">
-            <span className="w-8 h-8 rounded-full bg-blue-400 border-2 border-white flex items-center justify-center text-[10px]">👨</span>
-            <span className="w-8 h-8 rounded-full bg-green-400 border-2 border-white flex items-center justify-center text-[10px]">👩</span>
-            <span className="w-8 h-8 rounded-full bg-yellow-400 border-2 border-white flex items-center justify-center text-[10px]">🧑</span>
-            <span className="w-8 h-8 rounded-full bg-pink-400 border-2 border-white flex items-center justify-center text-[10px]">👱‍♀️</span>
+      <div className="max-w-[1440px] mx-auto px-4 md:px-8 lg:px-10 py-12 md:py-16 grid lg:grid-cols-2 gap-10 items-center relative">
+
+        {/* KIRI - MUNCUL DARI BAWAH */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7 }}
+          className="text-left"
+        >
+          <p className="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-3 py-1.5 rounded-full text-green-400 font-bold text-xs tracking-widest">
+            <Sparkles size={14} /> USAHA BARENG
+          </p>
+          <h1 className="text-4xl md:text-[56px] font-extrabold leading-[1.05] mt-4">
+            Bangun Usaha<br />Bareng-Bareng
+          </h1>
+          <p className="text-white/70 max-w-[520px] mt-4 leading-relaxed">
+            Temukan ide usaha, cari partner yang se-frekuensi, dan bangun bisnis bareng dari nol sampai jalan.
+          </p>
+          <div className="flex gap-3 mt-8 flex-wrap">
+            <motion.button whileTap={{ scale: 0.95 }} whileHover={{ scale: 1.05 }} onClick={onStart} className="bg-green-600 hover:bg-green-500 text-white px-6 py-3.5 rounded-full font-bold flex items-center gap-2 shadow-lg shadow-green-600/30">
+              <Lightbulb size={18} /> + Buat Ide Usaha
+            </motion.button>
+            <motion.button whileTap={{ scale: 0.95 }} whileHover={{ scale: 1.05 }} onClick={onExplore} className="bg-white text-black px-6 py-3.5 rounded-full font-bold flex items-center gap-2">
+              Jelajahi Ide <ArrowDown size={18} />
+            </motion.button>
           </div>
-          <span className="text-xs text-gray-500"><span className="text-orange-400">★★★★★</span> Dipercaya <b className="text-slate-800">12.000+</b> wirausahawan & kreator</span>
-        </div>
-        <div className="flex gap-4 mt-5 pt-5 border-t text-[11px] font-bold text-slate-600">
-          <span>🛡️ Aman & Terverifikasi</span>
-          <span>👥 Komunitas Aktif</span>
-          <span>📊 Dukungan Pertumbuhan</span>
+          <div className="flex gap-8 mt-10">
+            <div><p className="text-2xl font-extrabold">{totalIdeas}</p><p className="text-white/60 text-sm">Ide Usaha</p></div>
+            <div><p className="text-2xl font-extrabold">{totalPartner}</p><p className="text-white/60 text-sm">Partner Gabung</p></div>
+            <div><p className="text-2xl font-extrabold">{totalJalan}</p><p className="text-white/60 text-sm">Usaha Jalan</p></div>
+          </div>
+        </motion.div>
+
+        {/* KANAN - 3 KARTU MUNCUL SATU-SATU */}
+        <div className="grid grid-cols-3 gap-3 md:gap-4">
+          <motion.button
+            initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
+            whileHover={{ y: -8 }} whileTap={{ scale: 0.97 }}
+            onClick={onStart} className="bg-white rounded-3xl overflow-hidden shadow-xl text-left group"
+          >
+            <div className="h-[180px] md:h-[240px] overflow-hidden relative">
+              <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=500&q=80" className="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
+              <div className="absolute bottom-2 left-2 bg-green-600 p-2 rounded-full"><Lightbulb className="text-white" size={20} /></div>
+            </div>
+            <div className="p-3 bg-white text-black">
+              <p className="font-bold text-sm leading-tight">Buat Ide Usaha</p>
+              <p className="text-xs text-gray-500 mt-1">Posting ide kamu</p>
+            </div>
+          </motion.button>
+
+          <motion.button
+            initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.4 }}
+            whileHover={{ y: -8 }} whileTap={{ scale: 0.97 }}
+            onClick={onPartner} className="bg-white rounded-3xl overflow-hidden shadow-xl text-left mt-6 group"
+          >
+            <div className="h-[180px] md:h-[240px] overflow-hidden relative">
+              <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=500&q=80" className="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
+              <div className="absolute bottom-2 left-2 bg-blue-600 p-2 rounded-full"><Users className="text-white" size={20} /></div>
+            </div>
+            <div className="p-3 bg-white text-black">
+              <p className="font-bold text-sm leading-tight">Cari Partner</p>
+              <p className="text-xs text-gray-500 mt-1">Temukan tim kamu</p>
+            </div>
+          </motion.button>
+
+          <motion.button
+            initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.6 }}
+            whileHover={{ y: -8 }} whileTap={{ scale: 0.97 }}
+            onClick={onFreelance} className="bg-white rounded-3xl overflow-hidden shadow-xl text-left group"
+          >
+            <div className="h-[180px] md:h-[240px] overflow-hidden relative">
+              <img src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=500&q=80" className="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
+              <div className="absolute bottom-2 left-2 bg-orange-500 p-2 rounded-full"><Briefcase className="text-white" size={20} /></div>
+            </div>
+            <div className="p-3 bg-white text-black">
+              <p className="font-bold text-sm leading-tight">My Freelance</p>
+              <p className="text-xs text-gray-500 mt-1">Jasa & skill kamu</p>
+            </div>
+          </motion.button>
         </div>
       </div>
 
-      {/* KANAN - 3 KARTU TINGGI */}
-      <div className="grid grid-cols-3 gap-4 items-stretch">
-        {/* 1 - PUTIH */}
-        <div onClick={onStart} className="bg-white border border-blue-100 rounded-[24px] p-5 flex flex-col text-center shadow-sm hover:shadow-xl hover:-translate-y-1 transition cursor-pointer min-h-[420px]">
-          <div className="w-20 h-20 mx-auto mt-2 bg-blue-50 rounded-[20px] flex items-center justify-center text-[44px] shadow-inner">💡</div>
-          <h3 className="font-bold text-[17px] leading-snug mt-8">Buat Ide Usaha</h3>
-          <p className="text-[13px] text-gray-500 mt-3 leading-relaxed flex-1">Punya ide? Posting, cari tim, kumpul modal bareng.</p>
-          <button className="w-full bg-blue-600 text-white text-sm font-bold py-3 rounded-full">+ Buat Ide</button>
-        </div>
-
-        {/* 2 - HIJAU, LEBIH TINGGI */}
-        <div onClick={onExplore} className="relative bg-gradient-to-b from-green-500 to-green-600 rounded-[24px] p-5 flex flex-col text-center shadow-xl hover:shadow-2xl hover:-translate-y-1 transition cursor-pointer min-h-[460px] -mt-4 text-white">
-          <span className="absolute top-3 right-3 bg-white text-slate-800 text-[11px] font-bold px-2.5 py-1 rounded-full shadow">🔥 Paling Populer</span>
-          <div className="w-20 h-20 mx-auto mt-8 bg-white/20 backdrop-blur rounded-[20px] flex items-center justify-center text-[40px] border border-white/30">🤝</div>
-          <h3 className="font-bold text-[18px] leading-snug mt-8">Kembangkan<br />Usaha Bareng</h3>
-          <p className="text-[13px] text-green-50 mt-3 leading-relaxed flex-1">Udah jalan? Cari partner, investor & tim buat naik level.</p>
-          <button className="w-full bg-white text-green-700 text-sm font-bold py-3 rounded-full">Cari Partner →</button>
-        </div>
-
-        {/* 3 - PUTIH */}
-        <div onClick={() => alert('Form Freelancer coming soon!')} className="bg-white border border-gray-100 rounded-[24px] p-5 flex flex-col text-center shadow-sm hover:shadow-xl hover:-translate-y-1 transition cursor-pointer min-h-[420px]">
-          <div className="w-20 h-20 mx-auto mt-2 bg-slate-900 rounded-[20px] flex items-center justify-center text-[36px] text-white">💻</div>
-          <h3 className="font-bold text-[17px] leading-snug mt-8">Saya Freelancer</h3>
-          <p className="text-[13px] text-gray-500 mt-3 leading-relaxed flex-1">Punya skill desain, coding, marketing? Tawarin jasa lu.</p>
-          <button className="w-full bg-black text-white text-sm font-bold py-3 rounded-full">Jadi Freelancer →</button>
-        </div>
+      <div className="bg-white/5 border-t border-white/10 py-3 relative">
+        <p className="text-center text-xs text-white/60 flex items-center justify-center gap-2">
+          <TrendingUp size={14} className="text-green-400" /> Dipercaya 100+ anak muda Bekasi buat mulai usaha pertama mereka
+        </p>
       </div>
     </div>
-  );
+  )
 }
